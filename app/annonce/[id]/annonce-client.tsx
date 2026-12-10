@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Check, Copy, Eye, Heart, Maximize2, MapPin, MessageCircle, Pencil, Phone, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, Eye, Heart, Maximize2, MapPin, MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import type { Property } from '@/features/search/types/listing.types';
 import { useTranslation } from '@/lib/i18n/use-translation';
 import { useLikesStore } from '@/lib/state/use-likes-store';
@@ -175,10 +175,7 @@ export function AnnonceClient({ id, initialProperty }: { id: string; initialProp
     );
   }
 
-  // Le numéro n'est jamais renvoyé à un visiteur non connecté (API publique, voir
-  // PropertiesService.toPublicView) : le bouton "Contacter" (qui mène à la connexion) doit donc
-  // s'afficher aussi sans numéro tant qu'on n'est pas connecté.
-  const hasContact = Boolean(property.contactPhone) || !isAuthenticated;
+  const hasContact = Boolean(property.contactPhone);
 
   const isAdminUser = isAdmin(user);
   const canModerate = isAdminUser && property.moderationStatus === 'pending';
@@ -570,8 +567,6 @@ export function AnnonceClient({ id, initialProperty }: { id: string; initialProp
                 propertyId={property.id}
                 contactPhone={property.contactPhone}
                 phone2={property.phone2}
-                isAuthenticated={isAuthenticated}
-                requireAuth={requireAuth}
                 contactLabel={t.propertyDetail.contact}
                 copyLabel={t.propertyDetail.copyNumber}
                 copiedLabel={t.propertyDetail.numberCopied}
@@ -610,8 +605,6 @@ export function AnnonceClient({ id, initialProperty }: { id: string; initialProp
               propertyId={property.id}
               contactPhone={property.contactPhone}
               phone2={property.phone2}
-              isAuthenticated={isAuthenticated}
-              requireAuth={requireAuth}
               contactLabel={t.propertyDetail.contact}
               copyLabel={t.propertyDetail.copyNumber}
               copiedLabel={t.propertyDetail.numberCopied}
@@ -670,8 +663,6 @@ function ContactActions({
   propertyId,
   contactPhone,
   phone2,
-  isAuthenticated,
-  requireAuth,
   contactLabel,
   copyLabel,
   copiedLabel,
@@ -679,8 +670,6 @@ function ContactActions({
   propertyId: string;
   contactPhone?: string;
   phone2?: string;
-  isAuthenticated: boolean;
-  requireAuth: () => void;
   contactLabel: string;
   copyLabel: string;
   copiedLabel: string;
@@ -697,17 +686,6 @@ function ContactActions({
       // Presse-papiers indisponible (permission refusée, contexte non sécurisé...) — le numéro
       // reste de toute façon affiché en clair, copiable manuellement.
     }
-  }
-
-  if (!isAuthenticated) {
-    // Les numéros ne sont pas révélés tant qu'on n'est pas connecté — inutile de les mettre dans
-    // le DOM pour un utilisateur qui ne peut de toute façon pas encore les utiliser.
-    return (
-      <Button type="button" size="sm" onClick={requireAuth} className="w-full">
-        <Phone size={20} className="shrink-0" />
-        <span className="truncate">{contactLabel}</span>
-      </Button>
-    );
   }
 
   const numbers = [contactPhone, phone2].filter((value): value is string => Boolean(value));
